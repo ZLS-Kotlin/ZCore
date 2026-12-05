@@ -41,6 +41,31 @@ object TextUtils {
         if (formatted) getFormattedText(component) else getUnformattedText(component).lowercase()
 
     @JvmStatic
+    fun toFormattedString(value: Any?): String = when (value) {
+        null -> ""
+        is Component -> getFormattedText(value)
+        else -> value.toString()
+    }
+
+    @JvmStatic
+    fun toComponentList(content: Any?): List<TextComponent> = when (content) {
+        null -> emptyList()
+        is Component -> listOf(toTextComponent(content))
+        is Array<*> -> content.map { toComponent(it) }
+        is Iterable<*> -> content.map { toComponent(it) }
+        else -> content.toString().split("\n").map { toComponent(it) }
+    }
+
+    @JvmStatic
+    fun joinFormatted(content: Any?, separator: String): String = when (content) {
+        null -> ""
+        is Component -> getFormattedText(content)
+        is Array<*> -> content.joinToString(separator) { toFormattedString(it) }
+        is Iterable<*> -> content.joinToString(separator) { toFormattedString(it) }
+        else -> content.toString()
+    }
+
+    @JvmStatic
     fun parseRegexString(input: String): Pattern = regexCache.getOrPut(input) {
         val match = JS_REGEX.matchEntire(input)
             ?: throw IllegalArgumentException("Invalid regex format. Use /pattern/flags")
