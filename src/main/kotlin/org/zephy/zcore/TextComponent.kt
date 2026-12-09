@@ -337,10 +337,10 @@ class TextComponent private constructor(
                 is Component -> {
                     val parts = mutableListOf<Part>()
 
-                    //#if MC>=26.4
-                    //$$obj.contents.visitUnbounded({ style, text ->
+                    //#if MC<26.4
+                    //$$obj.contents.visit({ style, text ->
                     //#else
-                    obj.contents.visit({ style, text ->
+                    obj.contents.visitUnbounded({ style, text ->
                     //#endif
                         parts.add(Part(text, style))
                         Optional.empty<Any>()
@@ -384,18 +384,18 @@ class TextComponent private constructor(
 
     // Must be a separate class since Text and TextContent have an identical "visit" method which fails loom remapping
     private class PartContent(val text: String, val style_: Style) : ComponentContents {
-        //#if MC>=26.4
-        //$$override fun <T : Any> visitUnbounded(visitor: FormattedText.ContentConsumer<T>): Optional<T> = visitor.accept(text)
+        //#if MC<26.4
+        //$$override fun <T : Any> visit(visitor: FormattedText.ContentConsumer<T>): Optional<T> = visitor.accept(text)
         //#else
-        override fun <T : Any> visit(visitor: FormattedText.ContentConsumer<T>): Optional<T> = visitor.accept(text)
+        override fun <T : Any> visitUnbounded(visitor: FormattedText.ContentConsumer<T>): Optional<T> = visitor.accept(text)
         //#endif
 
         override fun codec(): MapCodec<out ComponentContents> = CODEC
 
-        //#if MC>=26.4
-        //$$override fun <T : Any> visitUnbounded(visitor: FormattedText.StyledContentConsumer<T>, style: Style): Optional<T> {
+        //#if MC<26.4
+        //$$override fun <T : Any> visit(visitor: FormattedText.StyledContentConsumer<T>, style: Style): Optional<T> {
         //#else
-        override fun <T : Any> visit(visitor: FormattedText.StyledContentConsumer<T>, style: Style): Optional<T> {
+        override fun <T : Any> visitUnbounded(visitor: FormattedText.StyledContentConsumer<T>, style: Style): Optional<T> {
         //#endif
             return visitor.accept(this.style_.applyTo(style), text)
         }

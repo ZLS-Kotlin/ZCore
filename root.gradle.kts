@@ -5,11 +5,13 @@ plugins {
 
 preprocess.strictExtraMappings.set(true)
 preprocess {
+    val fabric26_04_00 = createNode("26.4-fabric", 26_04_00, null)
     val fabric26_03_00 = createNode("26.3-fabric",   26_03_00, null)
     val fabric26_02_00 = createNode("26.2-fabric",   26_02_00, null)
     val fabric26_01_02 = createNode("26.1.2-fabric", 26_01_02, null)
     val fabric1_21_11 = createNode("1.21.11-fabric", 1_21_11, "official")
 
+    fabric26_04_00.link(fabric26_03_00)
     fabric26_03_00.link(fabric26_02_00)
     fabric26_02_00.link(fabric26_01_02)
     fabric26_01_02.link(fabric1_21_11)

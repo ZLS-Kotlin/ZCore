@@ -22,7 +22,7 @@
         ]
     },
     "depends": {
-        "fabricloader": ">=0.17.0",
+        "fabricloader": "*",
         "fabric-api": "*",
         "fabric-language-kotlin": "*"
     }
