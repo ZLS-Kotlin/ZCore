@@ -8,8 +8,8 @@
         "Zephy"
     ],
     "contact": {
-        "sources": "https://github.com/ZLS-CT/ZCore",
-        "issues": "https://github.com/ZLS-CT/ZCore/issues"
+        "sources": "https://github.com/ZLS-Kotlin/ZCore",
+        "issues": "https://github.com/ZLS-Kotlin/ZCore/issues"
     },
     "license": "LGPL-3.0",
     "environment": "client",
