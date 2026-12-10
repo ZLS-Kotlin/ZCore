@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.CustomData
 import java.lang.reflect.Method
+import java.util.Base64
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
@@ -539,35 +540,39 @@ object ItemUtils {
     }
 
     @JvmStatic
-    fun getValueOfNBTTag(tag: Tag?): Any? = when (tag) {
+    fun getValueOfNBTTag(tag: Tag?): Any? = nbtToPlain(tag)
+
+    @JvmStatic
+    fun getReadableNBTDump(tag: CompoundTag?): Map<String, Any?> = compoundToPlain(tag)
+
+    private fun nbtToPlain(tag: Tag?): Any? = when (tag) {
         null -> null
-        is ByteArrayTag -> tag.asByteArray
-        is ByteTag -> tag.byteValue()
-        is CompoundTag -> getReadableNBTDump(tag)
+        is ByteArrayTag -> Base64.getEncoder().encodeToString(tag.asByteArray)
+        is IntArrayTag -> tag.asIntArray.map { it.toDouble() }
+        is LongArrayTag -> tag.asLongArray.map { it.toDouble() }
+        is ByteTag -> tag.byteValue().toDouble()
+        is ShortTag -> tag.shortValue().toDouble()
+        is IntTag -> tag.intValue().toDouble()
+        is LongTag -> tag.longValue().toDouble()
+        is FloatTag -> tag.floatValue().toDouble()
         is DoubleTag -> tag.doubleValue()
-        is FloatTag -> tag.floatValue()
-        is IntArrayTag -> tag.asIntArray
-        is IntTag -> tag.intValue()
-        is LongArrayTag -> tag.asLongArray
-        is LongTag -> tag.longValue()
-        is ShortTag -> tag.shortValue()
         is StringTag -> tag.value()
+        is CompoundTag -> compoundToPlain(tag)
         is CollectionTag -> {
             val list = ArrayList<Any?>(tag.size())
             for (i in 0 until tag.size()) {
-                list.add(getValueOfNBTTag(tag.get(i)))
+                list.add(nbtToPlain(tag.get(i)))
             }
             list
         }
         else -> throw IllegalArgumentException("GetValueOfNBTTag - Unsupported NBT type ${tag.javaClass.name}")
     }
 
-    @JvmStatic
-    fun getReadableNBTDump(tag: CompoundTag?): Map<String, Any?> {
-        if (tag == null) return emptyMap()
+    private fun compoundToPlain(tag: CompoundTag?): LinkedHashMap<String, Any?> {
+        if (tag == null) return LinkedHashMap()
         val map = LinkedHashMap<String, Any?>(tag.size())
         for (k in tag.keySet()) {
-            map[k] = getValueOfNBTTag(tag.get(k))
+            map[k] = nbtToPlain(tag.get(k))
         }
         return map
     }
@@ -631,14 +636,13 @@ object ItemUtils {
 
         finalMap["id"] = itemID
         if (customNBT != null) {
-            finalMap["ExtraAttributes"] = getReadableNBTDump(customNBT)
-            finalMap["RawExtraAttributes"] = customNBT
+            finalMap["ExtraAttributes"] = compoundToPlain(customNBT)
         }
         if (loreLines.isNotEmpty() || dyedColorInt != null || !itemName.isNullOrEmpty()) {
             val display = LinkedHashMap<String, Any?>()
             if (loreLines.isNotEmpty()) display["Lore"] = loreLines
             if (!itemName.isNullOrEmpty()) display["Name"] = itemName
-            if (dyedColorInt != null) display["color"] = dyedColorInt
+            if (dyedColorInt != null) display["color"] = dyedColorInt.toDouble()
             finalMap["display"] = display
         }
 
@@ -674,12 +678,12 @@ object ItemUtils {
         }
 
         finalMap["id"] = itemID
-        if (customNBT != null) finalMap["ExtraAttributes"] = customNBT
+        if (customNBT != null) finalMap["ExtraAttributes"] = nbtToPlain(customNBT)
         if (loreLines.isNotEmpty() || dyedColorInt != null || !itemName.isNullOrEmpty()) {
             val display = LinkedHashMap<String, Any?>()
             if (loreLines.isNotEmpty()) display["Lore"] = loreLines
             if (!itemName.isNullOrEmpty()) display["Name"] = itemName
-            if (dyedColorInt != null) display["color"] = dyedColorInt
+            if (dyedColorInt != null) display["color"] = dyedColorInt.toDouble()
             finalMap["display"] = display
         }
 
