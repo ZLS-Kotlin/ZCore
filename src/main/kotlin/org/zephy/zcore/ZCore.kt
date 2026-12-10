@@ -24,7 +24,7 @@ import kotlin.jvm.optionals.getOrNull
 
 object ZCore : ClientModInitializer {
     private val HYPIXEL_REGEX = Regex("^(?:[\\w-]+\\.)?(hypixel\\.net)$")
-    private val NON_ASCII_EXCEPT_PEACE_REGEX = Regex("(?!✌)[^\\u0000-\\u007F]")
+    private val NON_ASCII_EXCEPT_PEACE_REGEX = Regex("(?!\\u270C)[^\\u0000-\\u007F]")
 
     data class ServerPlayerEntry(
         val remotePlayer: RemotePlayer,
@@ -152,7 +152,8 @@ object ZCore : ClientModInitializer {
 
         val entries = scoreboard.listPlayerScores(objective).map { entry ->
             val team = scoreboard.getPlayersTeam(entry.owner())
-            val formatted = TextComponent(PlayerTeam.formatNameForTeam(team, entry.ownerName())).formattedText
+            val ownerComponent: Component = TextComponent(entry.display() ?: entry.owner())
+            val formatted = TextComponent(PlayerTeam.formatNameForTeam(team, ownerComponent)).formattedText
             entry.value() to formatted
         }.sortedWith(
             compareBy<Pair<Int, String>> { it.first }
